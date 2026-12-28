@@ -14,7 +14,6 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
-      "@convex": path.resolve(__dirname, "./convex"),
     },
   },
   optimizeDeps: {
@@ -27,7 +26,6 @@ export default defineConfig({
     css: false,
     alias: {
       '@': path.resolve(__dirname, './src'),
-      '@convex': path.resolve(__dirname, './convex'),
     },
     coverage: {
       provider: 'v8',

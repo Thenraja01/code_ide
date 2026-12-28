@@ -1,7 +1,8 @@
-import admin from '../firebase/firebase.config.js';
+import { verifyToken } from '../utils/generateToken.js';
+import User from '../models/User.js';
 
 /**
- * Firebase Auth Middleware
+ * JWT Auth Middleware
  */
 export default async (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -13,16 +14,22 @@ export default async (req, res, next) => {
   const token = authHeader.split('Bearer ')[1];
 
   try {
-    const decodedToken = await admin.auth().verifyIdToken(token);
+    const decoded = verifyToken(token);
+    const user = await User.findById(decoded.userId);
+
+    if (!user) {
+      return res.status(401).json({ error: 'Unauthorized: User no longer exists' });
+    }
+
     req.user = {
-      uid: decodedToken.uid,
-      email: decodedToken.email,
-      name: decodedToken.name || null,
-      picture: decodedToken.picture || null,
+      uid: user._id.toString(),
+      id: user._id.toString(),
+      email: user.email,
+      name: user.name || null,
+      picture: user.avatar || null,
     };
     next();
   } catch (error) {
-    console.error('Firebase Auth Error:', error.message);
     res.status(401).json({ error: 'Unauthorized: Invalid token' });
   }
 };

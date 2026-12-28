@@ -68,7 +68,7 @@ export default function NotFound() {
             onClick={() => handleNavigate("/dashboard")}
           >
             <Home className="w-4 h-4" />
-            Back to Base
+            Back to Dashboard
           </Button>
           <Button 
             variant="outline" 

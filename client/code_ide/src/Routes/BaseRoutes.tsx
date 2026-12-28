@@ -1,96 +1,56 @@
-import { Suspense } from 'react'
-import { Route, Routes } from 'react-router-dom'
-import ProtectedRoute from '@/components/layout/ProtectedRoute'
-import ErrorBoundary from '@/components/Editor/parts/ErrorBoundary'
+import { lazy, Suspense } from 'react';
+import { Route, Routes } from 'react-router-dom';
+import ErrorBoundary from '@/components/Editor/parts/ErrorBoundary';
+import AppShell from '@/components/layout/AppShell';
+import ProtectedRoute from '@/components/layout/ProtectedRoute';
+import LandingPage from '@/pages/LandingPage';
+import NotFound from '@/pages/NotFound/NotFound';
 
-// Layouts (DO NOT lazy load these)
-import Layout from '@/components/layout/Layout'
-import AuthLayout from '@/components/layout/AuthLayout'
-import DashBoardLayout from '@/components/layout/DashBoardLayout'
-import EditorLayout from '@/components/layout/EditorLayout'
+const DashboardPage = lazy(() => import('@/pages/DashboardPage'));
+const LoginPage = lazy(() => import('@/pages/LoginPage'));
+const ProblemsPage = lazy(() => import('@/pages/ProblemsPage'));
+const SolverPage = lazy(() => import('@/pages/SolverPage'));
+const VisualizerPage = lazy(() => import('@/pages/VisualizerPage'));
+const PatternsPage = lazy(() => import('@/pages/PatternsPage'));
+const AiTutorPage = lazy(() => import('@/pages/AiTutorPage'));
+const ReviewPage = lazy(() => import('@/pages/ReviewPage'));
+const SettingsPage = lazy(() => import('@/pages/SettingsPage'));
 
-// Public
-import Home from '@/pages/Home/Home'
-import Docs from '@/pages/Docs/Docs'
-
-// Auth
-import Login from '@/pages/Login/Login'
-import Signup from '@/pages/Login/Signup'
-
-// Dashboard
-import DashHome from '@/pages/Dashboard/Home'
-import Todo from '@/pages/Dashboard/todo/Todo'
-import Projects from '@/pages/Dashboard/Projects'
-import Templates from '@/pages/Dashboard/Templates'
-import Starred from '@/pages/Dashboard/Starred'
-import Settings from '@/pages/Dashboard/Settings'
-import AiChat from '@/pages/Dashboard/AiChat'
-
-// Editor / Rare
-import CodeEditor from '@/components/Editor/CodeEditor'
-import ProfilePage from '@/components/UserProfile/ProfilePage'
-import NotFound from '@/pages/NotFound/NotFound'
+function PageLoader() {
+  return (
+    <div className="flex h-full min-h-[300px] w-full flex-col items-center justify-center gap-3 text-muted-foreground">
+      <div className="h-1 w-28 overflow-hidden rounded-full bg-muted">
+        <div className="h-full w-full animate-progress-loading bg-primary" />
+      </div>
+      <span className="text-xs font-medium tracking-wide">Loading workspace...</span>
+    </div>
+  );
+}
 
 export default function BaseRoutes() {
   return (
     <ErrorBoundary>
-      <Suspense
-        fallback={
-          <div className="h-screen w-screen flex flex-col items-center justify-center bg-zinc-950 text-zinc-100 gap-4">
-            <div className="w-10 h-10 bg-gradient-to-br from-primary to-purple-600 rounded-lg flex items-center justify-center animate-pulse shadow-xl shadow-primary/10">
-              <span className="text-white text-xs font-bold">CS</span>
-            </div>
-            <div className="flex flex-col items-center gap-1">
-              <div className="h-0.5 w-24 bg-zinc-900 rounded-full overflow-hidden">
-                <div className="h-full bg-primary animate-progress-loading" />
-              </div>
-              <span className="text-[9px] text-zinc-600 uppercase tracking-[0.3em] font-bold mt-2">Loading Workspace</span>
-            </div>
-          </div>
-        }
-      >
+      <Suspense fallback={<PageLoader />}>
         <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<LoginPage />} />
 
-          {/* Public */}
-          <Route path="/" element={<Layout />}>
-            <Route index element={<Home />} />
-            <Route path="docs" element={<Docs />} />
-          </Route>
-
-          {/* Auth */}
-          <Route element={<AuthLayout />}>
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
-          </Route>
-
-          {/* Protected */}
           <Route element={<ProtectedRoute />}>
-
-            {/* Dashboard */}
-            <Route path="/dashboard" element={<DashBoardLayout />}>
-              <Route index element={<DashHome />} />
-              <Route path="home" element={<DashHome />} />
-              <Route path="todo" element={<Todo />} />
-              <Route path="projects" element={<Projects />} />
-              <Route path="templates" element={<Templates />} />
-              <Route path="starred" element={<Starred />} />
-              <Route path="profile" element={<ProfilePage />} />
-              <Route path="settings" element={<Settings />} />
-              <Route path="ai-chat" element={<AiChat />} />
+            <Route element={<AppShell />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/problems" element={<ProblemsPage />} />
+              <Route path="/problems/:problemId" element={<SolverPage />} />
+              <Route path="/visualizer" element={<VisualizerPage />} />
+              <Route path="/patterns" element={<PatternsPage />} />
+              <Route path="/ai-tutor" element={<AiTutorPage />} />
+              <Route path="/review" element={<ReviewPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
             </Route>
-
-            {/* Editor */}
-            <Route path="/dashboard/editor/:projectId" element={<EditorLayout />}>
-              <Route index element={<CodeEditor />} />
-            </Route>
-
           </Route>
 
-          {/* 404 */}
           <Route path="*" element={<NotFound />} />
-
         </Routes>
       </Suspense>
     </ErrorBoundary>
-  )
+  );
 }

@@ -1,24 +1,27 @@
-import { useAuth } from '@/context/AuthContext';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
+import { useAuthStore } from '@/store/useAuthStore';
 
-const ProtectedRoute = () => {
-  const { user, isLoading } = useAuth();
+export default function ProtectedRoute() {
+  const location = useLocation();
+  const token = useAuthStore((s) => s.token);
+  const user = useAuthStore((s) => s.user);
+  const isHydrating = useAuthStore((s) => s.isHydrating);
 
-  if (isLoading) {
+  if (token && !user && isHydrating) {
     return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center bg-[#09090b] text-zinc-100 gap-4">
-        <Loader2 className="animate-spin text-primary w-8 h-8" />
-        <span className="text-[10px] uppercase tracking-[0.3em] font-bold text-zinc-500">Verifying Session</span>
+      <div className="flex h-screen w-screen flex-col items-center justify-center gap-3 bg-background text-foreground">
+        <Loader2 className="h-7 w-7 animate-spin text-primary" />
+        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+          Verifying Session
+        </p>
       </div>
     );
   }
 
-  if (!user) {
-    return <Navigate to="/login" replace />;
+  if (!token || !user) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
   return <Outlet />;
-};
-
-export default ProtectedRoute;
+}
